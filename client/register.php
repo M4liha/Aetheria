@@ -1,11 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-</head>
-<body>
+<?php $title = "Register"; require 'includes/header.php'; ?>
     
     <h1>Register</h1>
 
@@ -31,6 +24,8 @@
     
     <p>Already have an account?</p>
     <a href="login.php">Log in</a>
+
+    <?php require __DIR__ . '/includes/footer.php'; ?>
 
 </body>
 </html>

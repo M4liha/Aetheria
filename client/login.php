@@ -1,11 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log in</title>
-</head>
-<body>
+<?php $title = "Log in"; require 'includes/header.php'; ?>
 
     <form action="login.php" method="post">
 
@@ -22,6 +15,8 @@
     <h2>Don't have an account?</h2>
     
     <a href="register.php">Register</a>
+
+    <?php require __DIR__ . '/includes/footer.php'; ?>
     
 </body>
 </html>
