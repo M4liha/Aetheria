@@ -6,8 +6,10 @@
     <title>Aetheria</title>
 </head>
 <body>
+
     <h1>Aetheria</h1>
-    <a href="login.html">Log in</a>
+    
+    <a href="login.php">Log in</a>
 
     <p>Books...</p>
     
