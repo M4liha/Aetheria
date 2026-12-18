@@ -21,5 +21,22 @@ router.get('/:id', async (req, res) => {
   res.json(await articles.getOne(req.supabase, id));
 });
 
+// POST /api/articles
+router.post('/', requireAuth, async (req, res) => {
+  res.status(201).json(await articles.create(req.supabase, req.user, req.body));
+});
+
+// PUT /api/articles/:id
+router.put('/:id', requireAuth, async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  res.json(await articles.update(req.supabase, req.user, id, req.body));
+});
+
+// DELETE /api/articles/:id
+router.delete('/:id', requireAuth, async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  await articles.remove(req.supabase, req.user, id);
+  res.status(204).end();
+});
 
 export default router;
