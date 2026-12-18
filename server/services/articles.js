@@ -32,3 +32,22 @@ export async function getOne(supabase, id) {
 
   return { ...article, assets, refs };
 }
+
+// Author's own articles, drafts included ([] for readers)
+export async function listMine(supabase, user) {
+  const { data: author, error: authorError } = await supabase
+    .from('authors')
+    .select('author_id')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (authorError) throw authorError;
+  if (!author) return [];
+
+  const { data, error } = await supabase
+    .from('articles')
+    .select('article_id, title, description, tags, created_at, status, visibility')
+    .eq('author_id', author.author_id)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
