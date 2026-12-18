@@ -20,6 +20,7 @@ create table public.users (
              references auth.users(id) on delete cascade,
   last_name  text not null,
   first_name text not null,
+  username   text unique check (username ~ '^[a-z0-9_]{3,30}$'),
   user_role  public.role_type not null default 'member',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -163,6 +164,7 @@ end $$;
 
 -- 4. NEW ACCOUNT → PROFILE CREATED AUTOMATICALLY
 
+-- Sign-up trigger: also reads the username
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
@@ -173,11 +175,12 @@ begin
     else 'member'::public.role_type
   end;
 
-  insert into public.users (user_id, first_name, last_name, user_role)
+  insert into public.users (user_id, first_name, last_name, username, user_role)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'first_name', ''),
     coalesce(new.raw_user_meta_data->>'last_name', ''),
+    nullif(lower(trim(new.raw_user_meta_data->>'username')), ''),
     chosen_role
   );
 
@@ -192,7 +195,6 @@ $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
-
 
 -- 5. SECURITY HELPER FUNCTIONS (yes/no checks used by the policies)
 
