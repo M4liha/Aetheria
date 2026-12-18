@@ -2,6 +2,7 @@ import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { attachSupabase } from './middleware/auth.js';
 import { notFound, errorHandler } from './middleware/errors.js';
+import articlesRouter from './routes/articles.js'; 
 
 const app = express();
 app.use(express.json());
@@ -15,6 +16,9 @@ app.use(express.static(clientFolder));
 app.get('/api/try', (req, res) => {
   res.json({ ok: true }); 
 }); 
+
+// Routers
+app.use('/api/articles', articlesRouter); 
 
 app.use('/api', notFound);
 app.use(errorHandler);
