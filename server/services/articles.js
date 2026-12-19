@@ -80,6 +80,17 @@ export async function loadOwnArticle(supabase, user, id) {
   return article;
 }
 
+// Article must be readable by this user (404 otherwise)
+export async function requireReadableArticle(supabase, id) {
+  const { data: article, error } = await supabase
+    .from('articles')
+    .select('article_id')
+    .eq('article_id', id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!article) throw new HttpError(404, 'Article not found.');
+}
+
 // Check the body, return clean values (or one 422)
 function validateArticle(body) {
   requireObject(body);
@@ -134,3 +145,4 @@ export async function remove(supabase, user, id) {
     .eq('article_id', id);
   if (error) throw error;
 }
+

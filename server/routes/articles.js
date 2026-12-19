@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as articles from '../services/articles.js';
 import { idFromUrl } from '../utils/validation.js';
 import { requireAuth } from '../middleware/auth.js';
+import * as chapters from '../services/chapters.js';
 
 const router = Router();
 
@@ -37,6 +38,11 @@ router.delete('/:id', requireAuth, async (req, res) => {
   const id = idFromUrl(req.params.id, 'Article not found.');
   await articles.remove(req.supabase, req.user, id);
   res.status(204).end();
+});
+
+router.get('/:id/chapters', async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  res.json(await chapters.list(req.supabase, id));
 });
 
 export default router;
