@@ -3,6 +3,7 @@ import * as articles from '../services/articles.js';
 import { idFromUrl } from '../utils/validation.js';
 import { requireAuth } from '../middleware/auth.js';
 import * as chapters from '../services/chapters.js';
+import * as comments from '../services/comments.js';
 
 const router = Router();
 
@@ -50,6 +51,18 @@ router.get('/:id/chapters', async (req, res) => {
 router.post('/:id/chapters', requireAuth, async (req, res) => {
   const id = idFromUrl(req.params.id, 'Article not found.');
   res.status(201).json(await chapters.create(req.supabase, req.user, id, req.body));
+});
+
+// GET /api/articles/:id/comments
+router.get('/:id/comments', async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  res.json(await comments.list(req.supabase, id));
+});
+
+// POST /api/articles/:id/comments
+router.post('/:id/comments', requireAuth, async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  res.status(201).json(await comments.create(req.supabase, req.user, id, req.body));
 });
 
 export default router;

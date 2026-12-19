@@ -1,5 +1,6 @@
 import { requireReadableArticle, loadOwnArticle } from './articles.js';
 import { requireObject, text, integer, throwIfErrors} from '../utils/validation.js';
+import HttpError from '../utils/HttpError.js';
 
 // Chapters of a readable article, in order
 export async function list(supabase, articleId) {
@@ -35,4 +36,41 @@ export async function create(supabase, user, articleId, body) {
     .single();
   if (error) throw error;
   return data;
+}
+
+// Chapter must exist (404) and belong to my article (403)
+async function loadOwnChapter(supabase, user, chapterId) {
+  const { data: chapter, error } = await supabase
+    .from('chapters')
+    .select('chapter_id, article_id')
+    .eq('chapter_id', chapterId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!chapter) throw new HttpError(404, 'Chapter not found.');
+  await loadOwnArticle(supabase, user, chapter.article_id);
+  return chapter;
+}
+
+// Edit a chapter (article's author only)
+export async function update(supabase, user, chapterId, body) {
+  const values = validateChapter(body);
+  await loadOwnChapter(supabase, user, chapterId);
+  const { data, error } = await supabase
+    .from('chapters')
+    .update(values)
+    .eq('chapter_id', chapterId)
+    .select('chapter_id, number, chapter_title, content, created_at')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+// Delete a chapter (article's author only)
+export async function remove(supabase, user, chapterId) {
+  await loadOwnChapter(supabase, user, chapterId);
+  const { error } = await supabase
+    .from('chapters')
+    .delete()
+    .eq('chapter_id', chapterId);
+  if (error) throw error;
 }
