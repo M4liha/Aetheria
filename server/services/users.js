@@ -51,4 +51,33 @@ export async function becomeAuthor(supabase, user) {
     .from('users').update({ user_role: 'author' }).eq('user_id', user.id);
   if (roleError) throw roleError;
 
-  const { error: authorError } = await supabase.from('authors').
+  const { error: authorError } = await supabase.from('authors').insert({ user_id: user.id });
+  if (authorError && authorError.code !== '23505') throw authorError;
+
+  return me(supabase, user);
+}
+
+// A writer's public page: names + published public articles
+export async function publicProfile(supabase, userId) {
+  const { data: profile, error } = await supabase
+    .from('users')
+    .select('user_id, username, first_name, last_name, user_role')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error?.code === '22P02') throw new HttpError(404, 'Writer not found.');
+  if (error) throw error;
+  if (!profile) throw new HttpError(404, 'Writer not found.');
+
+  const authorId = await myAuthorId(supabase, { id: userId });
+  if (!authorId) return { ...profile, articles: [] };
+
+  const { data: articles, error: articlesError } = await supabase
+    .from('articles')
+    .select('article_id, title, description, tags, created_at')
+    .eq('author_id', authorId)
+    .eq('status', 'published')
+    .eq('visibility', 'public')
+    .order('created_at', { ascending: false });
+  if (articlesError) throw articlesError;
+  return { ...profile, articles };
+}
