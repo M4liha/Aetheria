@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import * as articles from '../services/articles.js';
 import { idFromUrl } from '../utils/validation.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, optionalAuth } from '../middleware/auth.js';
 import * as chapters from '../services/chapters.js';
 import * as comments from '../services/comments.js';
+import * as reactions from '../services/reactions.js';
 
 const router = Router();
 
@@ -63,6 +64,24 @@ router.get('/:id/comments', async (req, res) => {
 router.post('/:id/comments', requireAuth, async (req, res) => {
   const id = idFromUrl(req.params.id, 'Article not found.');
   res.status(201).json(await comments.create(req.supabase, req.user, id, req.body));
+});
+
+// GET /api/articles/:id/reactions
+router.get('/:id/reactions', optionalAuth, async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  res.json(await reactions.get(req.supabase, 'articles', id, req.user));
+});
+
+// PUT /api/articles/:id/reaction
+router.put('/:id/reaction', requireAuth, async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  res.json(await reactions.set(req.supabase, 'articles', id, req.user, req.body));
+});
+
+// DELETE /api/articles/:id/reaction
+router.delete('/:id/reaction', requireAuth, async (req, res) => {
+  const id = idFromUrl(req.params.id, 'Article not found.');
+  res.json(await reactions.clear(req.supabase, 'articles', id, req.user));
 });
 
 export default router;

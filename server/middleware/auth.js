@@ -24,3 +24,9 @@ export async function requireAuth(req, res, next) {
         res.status(401).json({ error: 'Invalid or expired token' });
     }
 }
+
+// Token optional: sets req.user if one is sent : not logged in person can see reactions, as well as logged in poeple
+export async function optionalAuth(req, res, next) {
+  if (!req.headers.authorization) return next();
+  return requireAuth(req, res, next);
+}
