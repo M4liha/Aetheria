@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as comments from '../services/comments.js';
-import * as reactions from '/reactions.js';
+import * as reactions from '../services/reactions.js';
 import { idFromUrl } from '../utils/validation.js';
 import { requireAuth, optionalAuth } from '../middleware/auth.js';
 
