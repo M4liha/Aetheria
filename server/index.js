@@ -6,6 +6,7 @@ import articlesRouter from './routes/articles.js';
 import chaptersRouter from './routes/chapters.js';
 import commentsRouter from './routes/comments.js';
 import usersRouter from './routes/users.js';
+import collectionsRouter from './routes/collections.js';
 
 const app = express();
 app.use(express.json());
@@ -25,6 +26,7 @@ app.use('/api/articles', articlesRouter);
 app.use('/api/chapters', chaptersRouter);
 app.use('/api/comments', commentsRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/collections', collectionsRouter);
 
 app.use('/api', notFound);
 app.use(errorHandler);
