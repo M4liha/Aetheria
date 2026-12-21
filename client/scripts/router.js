@@ -2,10 +2,14 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 import { isLoggedIn, isAuthor } from './session.js';
 import Dashboard from './views/Dashboard.js';
 import NotFound from './views/NotFound.js';
+import Login from './views/Login.js';
+import Register from './views/Register.js';
 
 // One route per screen (add each one when its view exists)
 const routes = [
   { path: '/', component: Dashboard },
+  { path: '/login', component: Login },
+  { path: '/register', component: Register },
   { path: '/:pathMatch(.*)*', component: NotFound },
 ];
 
