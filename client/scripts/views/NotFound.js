@@ -1,4 +1,4 @@
-// Unknown address : 404 page
+// Unknown address
 export default {
   template: `
     <section>
