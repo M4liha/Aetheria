@@ -5,7 +5,7 @@ import { requireObject, text, oneOf, textList, imageUrl ,throwIfErrors } from '.
 export async function listPublished(supabase, query) {
   let request = supabase
   .from('articles')
-  .select('article_id, title, description, tags, created_at, author_id, cover_url')
+  .select('article_id, title, description, tags, created_at, author_id, cover_url, chapters(count)')
   .eq('status', 'published')
   .eq('visibility', 'public');
 

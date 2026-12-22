@@ -83,7 +83,7 @@ export async function publicProfile(supabase, userId) {
 
   const { data: articles, error: articlesError } = await supabase
     .from('articles')
-    .select('article_id, title, description, tags, created_at, cover_url')
+    .select('article_id, title, description, tags, created_at, cover_url, chapters(count)')
     .eq('author_id', authorId)
     .eq('status', 'published')
     .eq('visibility', 'public')

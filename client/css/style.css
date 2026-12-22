@@ -219,6 +219,65 @@ main > section > form:has(input[type="search"]) {
   font-size: .85rem;
 }
 
+/* Card with cover | text | parts */
+.article-card {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1rem;
+}
+.card-cover {
+  display: block;
+  width: 110px;
+  aspect-ratio: 3 / 4;          /* book-like shape */
+  border-radius: 8px;
+  overflow: hidden;
+}
+.card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.default-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 25%, var(--aurora) 0, transparent 45%),
+    linear-gradient(160deg, var(--dusk), var(--night));
+  color: var(--starlight);
+  font-size: 2rem;
+}
+.card-description {
+  color: var(--mist);
+  margin: .25rem 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;        /* at most 2 lines, then "…" */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-parts {
+  text-align: center;
+  font-family: var(--font-ui);
+  color: var(--mist);
+  margin: 0;
+  padding: 0 .75rem;
+  border-left: 1px solid var(--line);
+}
+.card-parts strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  color: var(--nebula);
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .article-card { grid-template-columns: 80px 1fr; }
+  .card-cover { width: 80px; }
+  .card-parts { grid-column: 2; text-align: left; border: 0; padding: 0; }
+  .card-parts strong { display: inline; font-size: 1.1rem; margin-right: .25rem; }
+}
+
 /* ---------- Article page ---------- */
 .article-page > header { margin-bottom: 1rem; }
 .article-page > header h1 { font-size: 2.8rem; margin-bottom: .25rem; }
@@ -317,18 +376,6 @@ td a + button { margin-left: .75rem; }
   font-size: .8rem;
 }
 .writer-collections li small { color: var(--mist); font-family: var(--font-ui); font-size: .9rem; }
-
-/* Collection page: number in front, buttons on the right */
-.collection-page ol { counter-reset: item; }
-.collection-page li::before {
-  counter-increment: item;
-  content: counter(item);
-  font-family: var(--font-ui);
-  font-weight: 600;
-  color: var(--lavender);
-  min-width: 1.5rem;
-}
-.collection-page li button { padding: .2rem .6rem; border-color: var(--line); }
 
 /* Collection page: number in front, buttons on the right */
 .collection-page ol { counter-reset: item; }
