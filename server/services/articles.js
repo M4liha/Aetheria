@@ -21,7 +21,7 @@ const { data, error } = await request.order('created_at', { ascending: false });
 export async function getOne(supabase, id) {
   const { data: article, error } = await supabase
     .from('articles')
-    .select('*')
+    .select('*, authors(user_id, users(username))')
     .eq('article_id', id)
     .maybeSingle();
   if (error) throw error;
