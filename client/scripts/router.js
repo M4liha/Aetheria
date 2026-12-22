@@ -6,6 +6,7 @@ import Login from './views/Login.js';
 import Register from './views/Register.js';
 import Article from './views/Article.js';
 import Write from './views/Write.js';
+import Editor from './views/Editor.js';
 
 // One route per screen (add each one when its view exists)
 const routes = [
@@ -14,6 +15,8 @@ const routes = [
   { path: '/register', component: Register },
   { path: '/articles/:id', component: Article, props: true },
   { path: '/write', component: Write, meta: { requiresAuth: true } },
+  { path: '/write/new', component: Editor, meta: { requiresAuth: true, requiresAuthor: true } },
+  { path: '/write/:id', component: Editor, props: true, meta: { requiresAuth: true, requiresAuthor: true } },
   { path: '/:pathMatch(.*)*', component: NotFound },
 ];
 

@@ -25,6 +25,15 @@ function validateChapter(body) {
   return { number, chapter_title: chapterTitle, content: { html } };
 }
 
+
+// Same number twice in one article (Supabase code 23505) → 409 on the "number" field
+function numberTaken(error) {
+  if (error.code === '23505') {
+    throw new HttpError(409, 'Chapter number already used.', { number: 'This number is already used in this article.' });
+  }
+  throw error;
+}
+
 // New chapter (article's author only)
 export async function create(supabase, user, articleId, body) {
   const values = validateChapter(body);
@@ -34,7 +43,7 @@ export async function create(supabase, user, articleId, body) {
     .insert({ article_id: articleId, ...values })
     .select('chapter_id, number, chapter_title, content, created_at')
     .single();
-  if (error) throw error;
+  if (error) numberTaken(error);
   return data;
 }
 
@@ -61,7 +70,7 @@ export async function update(supabase, user, chapterId, body) {
     .eq('chapter_id', chapterId)
     .select('chapter_id, number, chapter_title, content, created_at')
     .single();
-  if (error) throw error;
+  if (error) numberTaken(error);
   return data;
 }
 
