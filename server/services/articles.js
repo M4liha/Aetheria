@@ -1,11 +1,11 @@
 import HttpError from '../utils/HttpError.js';
-import { requireObject, text, oneOf, textList, throwIfErrors } from '../utils/validation.js';
+import { requireObject, text, oneOf, textList, imageUrl ,throwIfErrors } from '../utils/validation.js';
 
 // Published, public articles (newest first)
 export async function listPublished(supabase, query) {
   let request = supabase
   .from('articles')
-  .select('article_id, title, description, tags, created_at, author_id')
+  .select('article_id, title, description, tags, created_at, author_id, cover_url')
   .eq('status', 'published')
   .eq('visibility', 'public');
 
@@ -21,7 +21,7 @@ const { data, error } = await request.order('created_at', { ascending: false });
 export async function getOne(supabase, id) {
   const { data: article, error } = await supabase
     .from('articles')
-    .select('*, authors(user_id, users(username))')
+    .select('*, authors(user_id, users(username, avatar_url))')
     .eq('article_id', id)
     .maybeSingle();
   if (error) throw error;
@@ -45,7 +45,7 @@ export async function listMine(supabase, user) {
 
   const { data, error } = await supabase
     .from('articles')
-    .select('article_id, title, description, tags, created_at, status, visibility')
+    .select('article_id, title, description, tags, created_at, status, visibility, cover_url')
     .eq('author_id', authorId)
     .order('created_at', { ascending: false });
   if (error) throw error;
@@ -102,6 +102,7 @@ function validateArticle(body) {
     visibility: oneOf(errors, 'visibility', body.visibility, ['public', 'unlisted', 'private']),
     tags: textList(errors, 'tags', body.tags, { maxItems: 10, maxLength: 30 }),
   };
+  if ('cover_url' in body) values.cover_url = imageUrl(errors, 'cover_url', body.cover_url);
   throwIfErrors(errors);
   return values;
 }

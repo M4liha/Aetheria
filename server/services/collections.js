@@ -25,7 +25,7 @@ export async function getOne(supabase, id) {
 
   const { data: items, error: itemsError } = await supabase
     .from('collection_articles')
-    .select('article_id, position, articles(article_id, title, description, tags)')
+    .select('article_id, position, articles(article_id, title, description, tags, cover_url)')
     .eq('collection_id', id)
     .order('position', { ascending: true });
   if (itemsError) throw itemsError;

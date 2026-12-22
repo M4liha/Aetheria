@@ -7,7 +7,7 @@ export async function list(supabase, articleId) {
   await requireReadableArticle(supabase, articleId);
   const { data, error } = await supabase
     .from('comments')
-    .select('comment_id, user_id, content, created_at, updated_at, users(username)')
+    .select('comment_id, user_id, content, created_at, updated_at, users(username, avatar_url)')
     .eq('article_id', articleId)
     .order('created_at', { ascending: true });
   if (error) throw error;

@@ -1,5 +1,5 @@
 import HttpError from '../utils/HttpError.js';
-import { requireObject, text, throwIfErrors } from '../utils/validation.js';
+import { requireObject, text, imageUrl, throwIfErrors } from '../utils/validation.js';
 import { myAuthorId } from './articles.js';
 
 // My profile + email + author_id (null for readers)
@@ -27,6 +27,7 @@ function validateMe(body) {
       errors.username = 'Letters, numbers or _ only.';
     }
   }
+  if ('avatar_url' in body) values.avatar_url = imageUrl(errors, 'avatar_url', body.avatar_url);
   throwIfErrors(errors);
   return values;
 }
@@ -61,7 +62,7 @@ export async function becomeAuthor(supabase, user) {
 export async function publicProfile(supabase, userId) {
   const { data: profile, error } = await supabase
     .from('users')
-    .select('user_id, username, first_name, last_name, user_role')
+    .select('user_id, username, first_name, last_name, user_role, avatar_url')
     .eq('user_id', userId)
     .maybeSingle();
   if (error?.code === '22P02') throw new HttpError(404, 'Writer not found.');
@@ -82,7 +83,7 @@ export async function publicProfile(supabase, userId) {
 
   const { data: articles, error: articlesError } = await supabase
     .from('articles')
-    .select('article_id, title, description, tags, created_at')
+    .select('article_id, title, description, tags, created_at, cover_url')
     .eq('author_id', authorId)
     .eq('status', 'published')
     .eq('visibility', 'public')

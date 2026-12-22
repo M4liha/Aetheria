@@ -128,3 +128,13 @@ export function idFromUrl(value, message = 'Not found.') {
   }
   return n;
 }
+
+// Image link: empty (= default image) or a file from OUR Supabase Storage
+export function imageUrl(errors, field, value) {
+  const link = url(errors, field, value, { required: false });
+  if (link && !link.startsWith(`${process.env.SUPABASE_URL}/storage/v1/object/public/`)) {
+    errors[field] = 'Must be an image uploaded to Aetheria.';
+    return null;
+  }
+  return link;
+}
