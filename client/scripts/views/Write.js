@@ -71,7 +71,7 @@ export default {
       <!-- Writer -->
       <template v-else>
         <h1>My articles</h1>
-        <p><RouterLink to="/write/new">+ New article</RouterLink></p>
+        <p><RouterLink to="/write/new" class="button-link">+ New article</RouterLink></p>
 
         <label>Show
           <select v-model="filter">
