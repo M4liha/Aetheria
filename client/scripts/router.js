@@ -4,12 +4,14 @@ import Dashboard from './views/Dashboard.js';
 import NotFound from './views/NotFound.js';
 import Login from './views/Login.js';
 import Register from './views/Register.js';
+import Article from './views/Article.js';
 
 // One route per screen (add each one when its view exists)
 const routes = [
   { path: '/', component: Dashboard },
   { path: '/login', component: Login },
   { path: '/register', component: Register },
+  { path: '/articles/:id', component: Article, props: true },
   { path: '/:pathMatch(.*)*', component: NotFound },
 ];
 
