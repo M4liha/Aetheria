@@ -1,6 +1,6 @@
 import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { session, signOut } from '../session.js';
+import { session } from '../session.js';
 import { updateMe, getMyCollections, createCollection } from '../api.js';
 import ErrorMessage from '../components/ErrorMessage.js';
 
@@ -54,16 +54,11 @@ export default {
       }
     }
 
-    async function logOut() {
-      await signOut();
-      router.push('/');
-    }
-
     onMounted(loadCollections);
 
     return {
       session, form, profileError, profileMessage, saveProfile,
-      collections, newCollection, collectionError, addCollection, logOut,
+      collections, newCollection, collectionError, addCollection,
     };
   },
   template: `
