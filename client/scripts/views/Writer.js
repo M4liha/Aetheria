@@ -2,10 +2,11 @@ import { ref, watch } from 'vue';
 import { getWriter } from '../api.js';
 import ArticleCard from '../components/ArticleCard.js';
 import ErrorMessage from '../components/ErrorMessage.js';
+import Avatar from '../components/Avatar.js';
 
 // A writer's public page: name, username and published articles
 export default {
-  components: { ArticleCard, ErrorMessage },
+  components: { ArticleCard, ErrorMessage, Avatar },
   props: ['id'],
   setup(props) {
     const writer = ref(null);
@@ -36,8 +37,16 @@ export default {
     <ErrorMessage v-else-if="error" :error="error" />
 
     <section v-else-if="writer" class="writer-page">
-      <h1>{{ writer.first_name }} {{ writer.last_name }}</h1>
-      <p class="byline">@{{ writer.username }}</p>
+      <header class="profile-header">
+        <Avatar :user="writer" :size="96" />
+        <div>
+          <h1>{{ writer.first_name }} {{ writer.last_name }}</h1>
+          <p class="profile-meta">
+            <span class="username">@{{ writer.username }}</span>
+            <span class="role-badge">{{ writer.user_role === 'author' ? '✦ Writer' : 'Reader' }}</span>
+          </p>
+        </div>
+      </header>
 
       <h2>Published articles</h2>
       <ArticleCard v-for="article in writer.articles" :key="article.article_id" :article="article" />

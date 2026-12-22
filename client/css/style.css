@@ -360,6 +360,16 @@ td a + button { margin-left: .75rem; }
   font-weight: 700;
 }
 
+/* Avatar + name side by side */
+.nav-profile,
+.comment-author,
+.article-page .byline {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+.comment-author { display: flex; }
+
 /* ---------- Profile header ---------- */
 .profile-header {
   display: flex;

@@ -1,8 +1,10 @@
 import { useRouter } from 'vue-router';
 import { session, signOut } from '../session.js';
+import Avatar from './Avatar.js';
 
 // Top bar on every screen (changes when you log in)
 export default {
+  components: { Avatar },
   setup() {
     const router = useRouter();
 
@@ -20,7 +22,10 @@ export default {
         <RouterLink to="/">Home</RouterLink>
         <template v-if="session.user">
           <RouterLink to="/write">Write</RouterLink>
-          <RouterLink to="/profile">@{{ session.profile?.username }}</RouterLink>
+          <RouterLink to="/profile" class="nav-profile">
+            <Avatar :user="session.profile" :size="32" />
+            @{{ session.profile?.username }}
+          </RouterLink>
           <button type="button" @click="logOut">Log out</button>
         </template>
         <template v-else>

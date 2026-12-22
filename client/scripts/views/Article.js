@@ -8,10 +8,11 @@ import {
 import { session } from '../session.js';
 import ErrorMessage from '../components/ErrorMessage.js';
 import ReactionBar from '../components/ReactionBar.js';
+import Avatar from '../components/Avatar.js';
 
 // One article: chapters with Previous / Next, reactions, comments, add to a collection
 export default {
-  components: { ErrorMessage, ReactionBar },
+  components: { ErrorMessage, ReactionBar, Avatar },
   props: ['id'],
   setup(props) {
     const article = ref(null);
@@ -131,6 +132,7 @@ export default {
         <h1>{{ article.title }}</h1>
         <p class="byline">
           by 
+          <Avatar v-if="article.authors?.users" :user="article.authors.users" :size="28" />
           <RouterLink v-if="article.authors?.user_id" :to="'/writers/' + article.authors.user_id">@{{ article.authors.users?.username }}</RouterLink>
           <span v-else>someone</span>
         </p>
@@ -182,7 +184,10 @@ export default {
         <ErrorMessage :error="commentError" />
 
         <div v-for="c in comments" :key="c.comment_id" class="comment">
-          <p class="comment-author">@{{ c.users?.username ?? 'unknown' }}</p>
+          <p class="comment-author">
+            <Avatar :user="c.users" :size="28" />
+            @{{ c.users?.username ?? 'unknown' }}
+          </p>
 
           <form v-if="editingId === c.comment_id" @submit.prevent="saveEdit(c)">
             <textarea v-model="editText" required></textarea>
