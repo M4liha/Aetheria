@@ -129,7 +129,11 @@ export default {
     <article v-else-if="article" class="article-page">
       <header>
         <h1>{{ article.title }}</h1>
-        <p class="byline">by @{{ article.authors?.users?.username ?? 'unknown' }}</p>
+        <p class="byline">
+          by 
+          <RouterLink v-if="article.authors?.user_id" :to="'/writers/' + article.authors.user_id">@{{ article.authors.users?.username }}</RouterLink>
+          <span v-else>someone</span>
+        </p>
         <p v-if="article.description">{{ article.description }}</p>
         <p class="tags">
           <RouterLink v-for="tag in article.tags" :key="tag" :to="{ path: '/', query: { tag } }">#{{ tag }}</RouterLink>

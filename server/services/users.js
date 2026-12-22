@@ -68,8 +68,17 @@ export async function publicProfile(supabase, userId) {
   if (error) throw error;
   if (!profile) throw new HttpError(404, 'Writer not found.');
 
+  // Their public collections (readers can have a collection too)
+  const { data: collections, error: collectionsError } = await supabase
+    .from('collections')
+    .select('collection_id, name, description')
+    .eq('user_id', userId)
+    .eq('visibility', 'public')
+    .order('created_at', { ascending: false });
+  if (collectionsError) throw collectionsError;
+
   const authorId = await myAuthorId(supabase, { id: userId });
-  if (!authorId) return { ...profile, articles: [] };
+  if (!authorId) return { ...profile, articles: [], collections };
 
   const { data: articles, error: articlesError } = await supabase
     .from('articles')
@@ -79,5 +88,5 @@ export async function publicProfile(supabase, userId) {
     .eq('visibility', 'public')
     .order('created_at', { ascending: false });
   if (articlesError) throw articlesError;
-  return { ...profile, articles };
+  return { ...profile, articles, collections };
 }
