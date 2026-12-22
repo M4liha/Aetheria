@@ -3,10 +3,12 @@ import { useRouter } from 'vue-router';
 import { session } from '../session.js';
 import { updateMe, getMyCollections, createCollection } from '../api.js';
 import ErrorMessage from '../components/ErrorMessage.js';
+import Avatar from '../components/Avatar.js';
+import { uploadImage } from '../images.js';
 
 // Profile of the person logged in: They can edit my names and username, my collections, log out
 export default {
-  components: { ErrorMessage },
+  components: { ErrorMessage, Avatar },
   setup() {
     const router = useRouter();
 
@@ -23,6 +25,45 @@ export default {
     const collections = ref([]);
     const newCollection = reactive({ name: '', visibility: 'public' });
     const collectionError = ref(null);
+
+        // Profile picture
+    const avatarError = ref(null);
+    const avatarBusy = ref(false);
+
+    // Send my current names + the new picture link (the server requires the names)
+    async function saveAvatar(link) {
+      session.profile = await updateMe({
+        first_name: session.profile.first_name,
+        last_name: session.profile.last_name,
+        username: session.profile.username,
+        avatar_url: link,
+      });
+    }
+
+    async function changeAvatar(event) {
+      const file = event.target.files[0];
+      event.target.value = '';   // lets you choose the same file again later
+      if (!file) return;
+      avatarError.value = null;
+      avatarBusy.value = true;
+      try {
+        const link = await uploadImage('avatars', file);
+        await saveAvatar(link);
+      } catch (e) {
+        avatarError.value = e;
+      } finally {
+        avatarBusy.value = false;
+      }
+    }
+
+    async function removeAvatar() {
+      avatarError.value = null;
+      try {
+        await saveAvatar(null);
+      } catch (e) {
+        avatarError.value = e;
+      }
+    }
 
     async function saveProfile() {
       profileError.value = null;
@@ -59,13 +100,31 @@ export default {
     return {
       session, form, profileError, profileMessage, saveProfile,
       collections, newCollection, collectionError, addCollection,
+      avatarError, avatarBusy, changeAvatar, removeAvatar,
     };
   },
   template: `
     <section class="profile-page">
-      <h1>{{ session.profile?.first_name }} {{ session.profile?.last_name }}</h1>
-      <p>@{{ session.profile?.username }} · {{ session.profile?.user_role === 'author' ? 'Writer' : 'Reader' }}</p>
-      <p>{{ session.user?.email }}</p>
+      <header class="profile-header">
+        <Avatar :user="session.profile" :size="96" />
+        <div>
+          <h1>{{ session.profile?.first_name }} {{ session.profile?.last_name }}</h1>
+          <p class="profile-meta">
+            <span class="username">@{{ session.profile?.username }}</span>
+            <span class="role-badge">{{ session.profile?.user_role === 'author' ? '✦ Writer' : 'Reader' }}</span>
+          </p>
+          <p class="email">{{ session.user?.email }}</p>
+
+          <div class="avatar-actions">
+            <label class="button-link">
+              {{ avatarBusy ? 'Uploading…' : 'Change picture' }}
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden :disabled="avatarBusy" @change="changeAvatar">
+            </label>
+            <button v-if="session.profile?.avatar_url" type="button" class="secondary" @click="removeAvatar">Remove</button>
+          </div>
+          <ErrorMessage :error="avatarError" />
+        </div>
+      </header>
 
       <!-- Edit my info -->
       <h2>Edit my profile</h2>

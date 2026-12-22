@@ -342,6 +342,60 @@ td a + button { margin-left: .75rem; }
 }
 .collection-page li button { padding: .2rem .6rem; border-color: var(--line); }
 
+/* ---------- Avatars ---------- */
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;          /* crops the photo into the circle without stretching it */
+  flex-shrink: 0;
+  vertical-align: middle;
+  border: 2px solid var(--lavender);
+}
+.avatar-default {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--nebula), var(--aurora));
+  color: #fff;
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+
+/* ---------- Profile header ---------- */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.profile-header h1 { margin: 0; }
+.profile-meta {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: .25rem 0 0;
+}
+.username { font-family: var(--font-ui); font-weight: 600; color: var(--nebula); }
+.role-badge {
+  background: var(--starlight);
+  color: var(--night);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: .8rem;
+  padding: .1rem .7rem;
+  border-radius: 999px;
+}
+.email { color: var(--mist); font-family: var(--font-ui); font-size: .9rem; margin: .25rem 0 .9rem; }
+.avatar-actions { display: flex; align-items: center; gap: .5rem; }
+.avatar-actions .button-link { cursor: pointer; }
+
+/* Outline button (e.g. "Remove") */
+button.secondary { background: transparent; color: var(--nebula); }
+button.secondary:hover:not(:disabled) { background: var(--nebula-pale); }
+
+@media (max-width: 600px) {
+  .profile-header { flex-direction: column; align-items: flex-start; }
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 600px) {
   #app > header { padding: 1rem; }
