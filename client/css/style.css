@@ -1,0 +1,350 @@
+:root {
+  --night: #14122B;
+  --dusk: #2A2550;
+  --nebula: #6C5BA7;
+  --nebula-pale: #EEE8FA;
+  --lavender: #B9A8E8;
+  --aurora: #E7B8D3;
+  --aurora-pale: #F3DDEA;
+  --starlight: #E8C77B;
+  --moon: #F6F2FB;      /* page background */
+  --card: #FFFFFF;
+  --line: #DDD5EE;
+  --ink: #231E3D;       /* main text */
+  --mist: #6E6888;      /* secondary text */
+  --link: #6C5BA7;
+  --danger: #B0435C;
+  --success: #3F7A6F;
+
+  --font-title: 'Cormorant Garamond', Georgia, serif;
+  --font-text: 'Literata', Georgia, serif;
+  --font-ui: 'Quicksand', system-ui, sans-serif;
+  --radius: 12px;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--moon);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-title);
+  line-height: 1.2;
+  margin: 0 0 .5em;
+}
+h1 { font-size: 2.4rem; }
+h2 { font-size: 1.7rem; }
+
+a { color: var(--link); }
+a:hover { color: var(--aurora); }
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  min-height: 70vh;
+}
+
+/* ---------- Site bar (top) and footer ---------- */
+#app > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: linear-gradient(120deg, var(--night), var(--dusk));
+}
+#app > header h1 { margin: 0; font-size: 2rem; }
+#app > header h1 a { color: var(--moon); text-decoration: none; }
+#app > header h1 a::before { content: '✦ '; color: var(--starlight); }
+
+#app > header nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-family: var(--font-ui);
+}
+#app > header nav a { color: var(--lavender); text-decoration: none; }
+#app > header nav a:hover,
+#app > header nav a.router-link-exact-active { color: var(--starlight); }
+
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  background: var(--night);
+  color: var(--lavender);
+  font-family: var(--font-ui);
+  font-size: .9rem;
+}
+footer p { margin: .2rem 0; }
+
+/* ---------- Buttons ---------- */
+button {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: .95rem;
+  padding: .5rem 1rem;
+  border: 1px solid var(--nebula);
+  border-radius: 999px;
+  background: var(--nebula);
+  color: #fff;
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+button:hover:not(:disabled) { background: var(--dusk); transform: translateY(-1px); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* A link that looks like a main button (e.g. "+ New article") */
+.button-link {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: .95rem;
+  padding: .6rem 1.2rem;
+  border: 1px solid var(--nebula);
+  border-radius: 999px;
+  background: var(--nebula);
+  color: #fff;
+  text-decoration: none;
+  transition: background .15s, transform .15s;
+}
+.button-link:hover {
+  background: var(--dusk);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* Secondary buttons: site bar, chapters, reactions, lists */
+#app > header button,
+.chapter-nav button,
+.chapters button,
+.reactions button,
+.comment-actions button,
+.collection-page li button,
+table button {
+  background: transparent;
+  color: var(--nebula);
+}
+#app > header button { color: var(--lavender); border-color: var(--lavender); }
+#app > header button:hover:not(:disabled) { background: var(--lavender); color: var(--night); }
+
+button.active,
+.reactions button.active {
+  background: var(--aurora);
+  border-color: var(--aurora);
+  color: var(--night);
+}
+
+/* ---------- Forms ---------- */
+form { display: grid; gap: 1rem; margin: 1rem 0 2rem; }
+
+label {
+  display: grid;
+  gap: .35rem;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--mist);
+}
+
+input, select, textarea {
+  font: inherit;
+  font-family: var(--font-text);
+  font-weight: 400;
+  padding: .6rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--lavender);
+  border-color: var(--nebula);
+}
+textarea { min-height: 6rem; resize: vertical; }
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  gap: 1.5rem;
+}
+fieldset label { display: flex; align-items: center; gap: .4rem; color: var(--ink); }
+
+form small { color: var(--danger); font-family: var(--font-ui); }
+
+/* Search form on Home: one line */
+main > section > form:has(input[type="search"]) {
+  grid-template-columns: 1fr auto;
+}
+
+/* ---------- Messages ---------- */
+.error {
+  background: var(--aurora-pale);
+  color: var(--danger);
+  border-left: 4px solid var(--danger);
+  padding: .75rem 1rem;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+}
+.hint { color: var(--mist); font-family: var(--font-ui); font-size: .9rem; margin-left: .5rem; }
+
+/* ---------- Article cards (Home) ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 16px rgba(20, 18, 43, .06);
+}
+.card h2 { margin-bottom: .25rem; }
+.card h2 a { color: var(--ink); text-decoration: none; }
+.card h2 a:hover { color: var(--nebula); }
+
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; }
+.tags a {
+  background: var(--nebula-pale);
+  color: var(--nebula);
+  padding: .15rem .7rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-family: var(--font-ui);
+  font-size: .85rem;
+}
+
+/* ---------- Article page ---------- */
+.article-page > header { margin-bottom: 1rem; }
+.article-page > header h1 { font-size: 2.8rem; margin-bottom: .25rem; }
+.byline { color: var(--mist); font-family: var(--font-ui); margin-top: 0; }
+
+.reactions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 1rem 0; }
+.reactions button { padding: .3rem .7rem; border-color: var(--line); }
+
+.chapter-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.5rem 0 .5rem; }
+
+.chapter {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin: 1rem 0;
+}
+.chapter .ck-content { font-size: 1.1rem; }
+.chapter-buttons { display: flex; justify-content: space-between; margin-top: 2rem; }
+
+.add-collection { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1.5rem 0; }
+
+.comments { margin-top: 3rem; }
+.comment {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+}
+.comment-author { font-family: var(--font-ui); font-weight: 600; color: var(--nebula); margin: 0; }
+.comment-actions { display: flex; gap: .5rem; }
+
+/* Highlight colours from CKEditor */
+.ck-content mark { border-radius: 3px; padding: 0 .15em; }
+
+/* ---------- Write page (my articles) ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+th, td { padding: .75rem 1rem; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-ui); color: var(--mist); background: var(--nebula-pale); }
+td a + button { margin-left: .75rem; }
+
+/* ---------- Editor ---------- */
+.chapters p { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chapter-editor { margin-top: 1rem; }
+.ck-editor__editable { min-height: 300px; }
+
+/* ---------- Profile, collection and writer pages ---------- */
+/* Each collection or article in these lists = a small card */
+.writer-collections,
+.profile-page ul,
+.collection-page ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: .75rem;
+}
+.writer-collections li,
+.profile-page li,
+.collection-page li {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .9rem 1.25rem;
+  box-shadow: 0 4px 16px rgba(20, 18, 43, .06);
+}
+.writer-collections li a,
+.profile-page li a,
+.collection-page li a {
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  flex: 1;
+}
+.writer-collections li a:hover,
+.profile-page li a:hover,
+.collection-page li a:hover { color: var(--nebula); }
+.writer-collections li a::before,
+.profile-page li a::before { content: '✦ '; color: var(--starlight); }
+
+/* Visibility ("public"…) as a small pill; description in grey */
+.profile-page li small {
+  background: var(--nebula-pale);
+  color: var(--nebula);
+  padding: .15rem .7rem;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: .8rem;
+}
+.writer-collections li small { color: var(--mist); font-family: var(--font-ui); font-size: .9rem; }
+
+/* Collection page: number in front, buttons on the right */
+.collection-page ol { counter-reset: item; }
+.collection-page li::before {
+  counter-increment: item;
+  content: counter(item);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--lavender);
+  min-width: 1.5rem;
+}
+.collection-page li button { padding: .2rem .6rem; border-color: var(--line); }
+
+/* Collection page: number in front, buttons on the right */
+.collection-page ol { counter-reset: item; }
+.collection-page li::before {
+  counter-increment: item;
+  content: counter(item);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--lavender);
+  min-width: 1.5rem;
+}
+.collection-page li button { padding: .2rem .6rem; border-color: var(--line); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  #app > header { padding: 1rem; }
+  h1 { font-size: 1.9rem; }
+  .chapter { padding: 1.25rem; }
+}
