@@ -8,6 +8,7 @@ import Article from './views/Article.js';
 import Write from './views/Write.js';
 import Editor from './views/Editor.js';
 import Profile from './views/Profile.js';
+import Collection from './views/Collection.js';
 
 // One route per screen (add each one when its view exists)
 const routes = [
@@ -19,6 +20,7 @@ const routes = [
   { path: '/write/new', component: Editor, meta: { requiresAuth: true, requiresAuthor: true } },
   { path: '/write/:id', component: Editor, props: true, meta: { requiresAuth: true, requiresAuthor: true } },
   { path: '/profile', component: Profile, meta: { requiresAuth: true } },
+  { path: '/collections/:id', component: Collection, props: true },
   { path: '/:pathMatch(.*)*', component: NotFound },
 ];
 
