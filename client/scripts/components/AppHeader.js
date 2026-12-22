@@ -1,9 +1,17 @@
-import { session } from '../session.js';
+import { useRouter } from 'vue-router';
+import { session, signOut } from '../session.js';
 
-// Top bar with the logo and login/logout buttons for every page
+// Top bar on every screen (changes when you log in)
 export default {
   setup() {
-    return { session };
+    const router = useRouter();
+
+    async function logOut() {
+      await signOut();
+      router.push('/');
+    }
+
+    return { session, logOut };
   },
   template: `
     <header>
@@ -13,6 +21,7 @@ export default {
         <template v-if="session.user">
           <RouterLink to="/write">Write</RouterLink>
           <RouterLink to="/profile">@{{ session.profile?.username }}</RouterLink>
+          <button type="button" @click="logOut">Log out</button>
         </template>
         <template v-else>
           <RouterLink to="/login">Log in</RouterLink>
