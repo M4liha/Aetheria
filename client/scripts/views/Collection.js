@@ -77,7 +77,11 @@ export default {
 
     <section v-else-if="collection" class="collection-page">
       <h1>{{ collection.name }}</h1>
-      <p>by @{{ collection.users?.username ?? 'unknown' }} · {{ collection.visibility }}</p>
+      <p class="byline">
+        by
+        <RouterLink v-if="collection.user_id" :to="'/writers/' + collection.user_id">@{{ collection.users?.username }}</RouterLink>
+        · {{ collection.visibility }}
+        </p>
       <p v-if="collection.description">{{ collection.description }}</p>
 
       <ErrorMessage :error="error" />
@@ -92,7 +96,8 @@ export default {
           </template>
         </li>
       </ol>
-      <p v-else>This collection is empty. Add articles from their page.</p>
+        <p v-else-if="isOwner">This collection is empty. Add articles from their page.</p>
+        <p v-else>This collection is empty.</p>
 
       <p v-if="isOwner">
         <button type="button" @click="removeCollection">Delete collection</button>
