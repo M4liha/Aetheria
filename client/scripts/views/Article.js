@@ -145,9 +145,6 @@ export default {
           <RouterLink v-for="tag in article.tags" :key="tag" :to="{ path: '/', query: { tag } }">#{{ tag }}</RouterLink>
         </p>
       </header>
-
-      <ReactionBar kind="articles" :id="article.article_id" />
-
       <!-- Chapters -->
       <nav v-if="chapters.length > 1" class="chapter-nav">
         <button
@@ -168,6 +165,8 @@ export default {
         </p>
       </section>
       <p v-else>No chapters yet.</p>
+      
+      <ReactionBar kind="articles" :id="article.article_id" />
 
       <!-- Add to a collection -->
       <section v-if="session.user" class="add-collection">
