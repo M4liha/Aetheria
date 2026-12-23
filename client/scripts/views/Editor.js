@@ -10,6 +10,7 @@ import {
   getChapters, createChapter, updateChapter, deleteChapter,
 } from '../api.js';
 import ErrorMessage from '../components/ErrorMessage.js';
+import { uploadImage } from '../images.js';
 
 // Create or edit an article, then write its chapters with CKEditor
 export default {
@@ -20,7 +21,8 @@ export default {
 
     // Article details
     const articleId = ref(props.id ?? null);
-    const form = reactive({ title: '', description: '', status: 'draft', visibility: 'public', tags: '' });
+    const form = reactive({ title: '', description: '', status: 'draft', 
+        visibility: 'public', tags: '', cover_url: null });
     const articleError = ref(null);
     const articleMessage = ref('');
 
@@ -43,10 +45,34 @@ export default {
         form.status = article.status;
         form.visibility = article.visibility;
         form.tags = (article.tags ?? []).join(', ');
+        form.cover_url = article.cover_url ?? null;
         chapters.value = await getChapters(articleId.value);
       } catch (e) {
         articleError.value = e;
       }
+    }
+
+    // Cover: upload now & save with "Save article"
+    const coverError = ref(null);
+    const coverBusy = ref(false);
+
+    async function changeCover(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      coverError.value = null;
+      coverBusy.value = true;
+      try {
+        form.cover_url = await uploadImage('covers', file);
+      } catch (e) {
+        coverError.value = e;
+      } finally {
+        coverBusy.value = false;
+      }
+    }
+
+    function removeCover() {
+      form.cover_url = null;
     }
 
     async function saveArticle() {
@@ -58,6 +84,7 @@ export default {
         status: form.status,
         visibility: form.visibility,
         tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        cover_url: form.cover_url,
       };
       try {
         if (articleId.value) {
@@ -149,6 +176,7 @@ export default {
       articleId, form, articleError, articleMessage, saveArticle,
       chapters, selected, chapterForm, chapterError, chapterMessage,
       openChapter, newChapter, saveChapter, removeChapter, editorEl,
+      coverError, coverBusy, changeCover, removeCover,
     };
   },
   template: `
@@ -159,6 +187,27 @@ export default {
       <!-- Article details -->
       <ErrorMessage :error="articleError" />
       <form @submit.prevent="saveArticle">
+
+      <!-- Cover -->
+        <div class="cover-picker">
+          <div class="cover-preview">
+            <img v-if="form.cover_url" :src="form.cover_url" alt="Cover preview">
+            <span v-else class="default-cover" aria-hidden="true">✦</span>
+          </div>
+          <div class="cover-actions">
+            <p class="cover-label">Cover</p>
+            <label class="button-link">
+              {{ coverBusy ? 'Uploading…' : (form.cover_url ? 'Change cover' : 'Choose cover') }}
+              <input type="file" accept="image/png,image/jpeg,image/webp" hidden :disabled="coverBusy" @change="changeCover">
+            </label>
+            <button v-if="form.cover_url" type="button" class="secondary" @click="removeCover">Remove</button>
+            <small class="hint">PNG, JPEG or WebP, max 5 MB. Saved with "Save article".</small>
+            <ErrorMessage :error="coverError" />
+            <small v-if="articleError?.fields?.cover_url">{{ articleError.fields.cover_url }}</small>
+          </div>
+        </div>
+
+        <!-- Article fields -->
         <label>Title
           <input v-model="form.title" required>
           <small v-if="articleError?.fields?.title">{{ articleError.fields.title }}</small>
