@@ -48,6 +48,16 @@
   --ck-color-panel-background: var(--card);
   --ck-color-input-background: var(--moon);
   --ck-color-input-text: var(--ink);
+  
+/* Chapter text: use the site's colours and font, not CKEditor's defaults */
+.ck-content {
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+.ck-content blockquote {
+  color: var(--ink);
+  border-left-color: var(--aurora);
+}
 }
 
 /* ---------- Popups (messages in the middle of the screen) ---------- */
