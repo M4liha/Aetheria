@@ -128,6 +128,10 @@ export default {
     <ErrorMessage v-else-if="error" :error="error" />
 
     <article v-else-if="article" class="article-page">
+    <div class="article-banner">
+      <img v-if="article.cover_url" :src="article.cover_url" :alt="'Cover of ' + article.title">
+      <span v-else class="default-cover" aria-hidden="true">✦</span>
+    </div>
       <header>
         <h1>{{ article.title }}</h1>
         <p class="byline">
