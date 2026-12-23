@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router';
 import { getCollection, moveInCollection, removeFromCollection, deleteCollection } from '../api.js';
 import { session } from '../session.js';
 import ErrorMessage from '../components/ErrorMessage.js';
+import { showPopup } from '../popup.js';
 
 // One collection: its articles in order; the owner can reorder, remove, delete
 export default {
@@ -48,6 +49,7 @@ export default {
       try {
         await removeFromCollection(props.id, item.article_id);
         await load();
+        showPopup('Removed from your collection.');
       } catch (e) {
         error.value = e;
       }
@@ -58,6 +60,7 @@ export default {
       error.value = null;
       try {
         await deleteCollection(props.id);
+        showPopup('Collection deleted.');
         router.push('/profile');
       } catch (e) {
         error.value = e;

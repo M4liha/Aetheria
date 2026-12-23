@@ -11,6 +11,7 @@ import {
 } from '../api.js';
 import ErrorMessage from '../components/ErrorMessage.js';
 import { uploadImage } from '../images.js';
+import { showPopup } from '../popup.js';
 
 // Create or edit an article, then write its chapters with CKEditor
 export default {
@@ -24,14 +25,11 @@ export default {
     const form = reactive({ title: '', description: '', status: 'draft', 
         visibility: 'public', tags: '', cover_url: null });
     const articleError = ref(null);
-    const articleMessage = ref('');
-
     // Chapters
     const chapters = ref([]);
     const selected = ref(null); // a chapter_id, 'new', or null (nothing open)
     const chapterForm = reactive({ number: 1, chapter_title: '' });
     const chapterError = ref(null);
-    const chapterMessage = ref('');
 
     // CKEditor: a plain variable, NOT ref() (Vue's proxy breaks the editor)
     const editorEl = ref(null);
@@ -77,7 +75,6 @@ export default {
 
     async function saveArticle() {
       articleError.value = null;
-      articleMessage.value = '';
       const data = {
         title: form.title,
         description: form.description,
@@ -89,12 +86,13 @@ export default {
       try {
         if (articleId.value) {
           await updateArticle(articleId.value, data);
+          showPopup('Article saved.');
         } else {
           const created = await createArticle(data);
           articleId.value = created.article_id;
           router.replace('/write/' + created.article_id);
+          showPopup('Article created. You can add parts now.');
         }
-        articleMessage.value = 'Saved.';
       } catch (e) {
         articleError.value = e;
       }
@@ -102,7 +100,6 @@ export default {
 
     function openChapter(chapter) {
       chapterError.value = null;
-      chapterMessage.value = '';
       selected.value = chapter.chapter_id;
       chapterForm.number = chapter.number;
       chapterForm.chapter_title = chapter.chapter_title;
@@ -111,7 +108,6 @@ export default {
 
     function newChapter() {
       chapterError.value = null;
-      chapterMessage.value = '';
       selected.value = 'new';
       chapterForm.number = chapters.value.length
         ? Math.max(...chapters.value.map((c) => c.number)) + 1
@@ -122,7 +118,6 @@ export default {
 
     async function saveChapter() {
       chapterError.value = null;
-      chapterMessage.value = '';
       const data = {
         number: chapterForm.number,
         chapter_title: chapterForm.chapter_title,
@@ -136,7 +131,7 @@ export default {
           await updateChapter(selected.value, data);
         }
         chapters.value = await getChapters(articleId.value);
-        chapterMessage.value = 'Chapter saved.';
+        showPopup('Part saved.');
       } catch (e) {
         chapterError.value = e;
       }
@@ -149,6 +144,7 @@ export default {
         await deleteChapter(selected.value);
         selected.value = null;
         chapters.value = await getChapters(articleId.value);
+        showPopup('Part deleted.');
       } catch (e) {
         chapterError.value = e;
       }
@@ -173,8 +169,8 @@ export default {
     });
 
     return {
-      articleId, form, articleError, articleMessage, saveArticle,
-      chapters, selected, chapterForm, chapterError, chapterMessage,
+      articleId, form, articleError, saveArticle,
+      chapters, selected, chapterForm, chapterError,
       openChapter, newChapter, saveChapter, removeChapter, editorEl,
       coverError, coverBusy, changeCover, removeCover,
     };
@@ -235,7 +231,6 @@ export default {
           <small v-if="articleError?.fields?.tags">{{ articleError.fields.tags }}</small>
         </label>
         <button type="submit">Save article</button>
-        <span v-if="articleMessage" class="hint">{{ articleMessage }}</span>
       </form>
 
       <!-- Chapters (only once the article exists) -->
@@ -271,7 +266,6 @@ export default {
           <p>
             <button type="submit">Save chapter</button>
             <button v-if="selected !== 'new'" type="button" @click="removeChapter">Delete chapter</button>
-            <span v-if="chapterMessage" class="hint">{{ chapterMessage }}</span>
           </p>
         </form>
       </section>

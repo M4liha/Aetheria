@@ -2,6 +2,7 @@ import { ref, computed, onMounted } from 'vue';
 import { getMyArticles, deleteArticle, becomeAuthor } from '../api.js';
 import { session, isAuthor } from '../session.js';
 import ErrorMessage from '../components/ErrorMessage.js';
+import { showPopup } from '../popup.js';
 
 // Writer: my articles (drafts included). Reader: become a writer.
 export default {
@@ -35,6 +36,7 @@ export default {
       try {
         session.profile = await becomeAuthor();
         await load();
+        showPopup('You have become a writer!🎉');
       } catch (e) {
         error.value = e;
       } finally {
@@ -48,6 +50,7 @@ export default {
       try {
         await deleteArticle(article.article_id);
         await load();
+        showPopup('Article deleted.');
       } catch (e) {
         error.value = e;
       }

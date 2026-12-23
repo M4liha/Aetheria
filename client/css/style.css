@@ -50,6 +50,44 @@
   --ck-color-input-text: var(--ink);
 }
 
+/* ---------- Popups (messages in the middle of the screen) ---------- */
+.popups {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: .5rem;
+  z-index: 100;              /* above everything else */
+  pointer-events: none;      /* never blocks clicks on the page */
+}
+
+.popup {
+  margin: 0;
+  background: var(--aurora);   /* pink in both themes */
+  color: var(--night);         /* dark text: readable on pink in both themes */
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(20, 18, 43, .25);
+  animation: popup-in .25s ease-out;
+}
+
+.popup.error {
+  background: var(--aurora-pale);
+  border-left-color: var(--danger);
+}
+
+/* Small zoom-in when it appears */
+@keyframes popup-in {
+  from { opacity: 0; transform: scale(.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 
@@ -450,6 +488,11 @@ td a + button { margin-left: .75rem; }
 .chapters p { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chapter-editor { margin-top: 1rem; }
 .ck-editor__editable { min-height: 300px; }
+.chapter-editor form p {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+}
 
 /* Cover picker (Editor) */
 .cover-picker {

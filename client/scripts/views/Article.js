@@ -9,6 +9,7 @@ import { session } from '../session.js';
 import ErrorMessage from '../components/ErrorMessage.js';
 import ReactionBar from '../components/ReactionBar.js';
 import Avatar from '../components/Avatar.js';
+import { showPopup } from '../popup.js';
 
 // One article: chapters with Previous / Next, reactions, comments, add to a collection
 export default {
@@ -29,7 +30,6 @@ export default {
 
     const collections = ref([]);
     const chosenCollection = ref('');
-    const collectionMessage = ref('');
 
     async function load() {
       error.value = null;
@@ -68,6 +68,7 @@ export default {
         await addComment(props.id, newComment.value);
         newComment.value = '';
         await reloadComments();
+        showPopup('Comment posted!');
       } catch (e) {
         commentError.value = e;
       }
@@ -84,6 +85,7 @@ export default {
         await updateComment(comment.comment_id, editText.value);
         editingId.value = null;
         await reloadComments();
+        showPopup('Comment updated.');
       } catch (e) {
         commentError.value = e;
       }
@@ -95,18 +97,18 @@ export default {
       try {
         await deleteComment(comment.comment_id);
         await reloadComments();
+        showPopup('Comment deleted.');
       } catch (e) {
         commentError.value = e;
       }
     }
 
     async function saveToCollection() {
-      collectionMessage.value = '';
       try {
         await addToCollection(chosenCollection.value, article.value.article_id);
-        collectionMessage.value = 'Added to your collection.';
+        showPopup('Added to your collection.');
       } catch (e) {
-        collectionMessage.value = e.status === 409 ? 'Already in this collection.' : e.message;
+        showPopup(e.status === 409 ? 'Already in this collection.' : e.message, 'error');
       }
     }
 
@@ -115,7 +117,7 @@ export default {
       chapter, chapterHtml,
       newComment, commentError, editingId, editText,
       postComment, startEdit, saveEdit, removeComment,
-      collections, chosenCollection, collectionMessage, saveToCollection,
+      collections, chosenCollection, saveToCollection,
     };
   },
   template: `
@@ -165,7 +167,7 @@ export default {
         </p>
       </section>
       <p v-else>No chapters yet.</p>
-      
+
       <ReactionBar kind="articles" :id="article.article_id" />
 
       <!-- Add to a collection -->
@@ -176,7 +178,6 @@ export default {
             <option v-for="c in collections" :key="c.collection_id" :value="c.collection_id">{{ c.name }}</option>
           </select>
           <button type="button" :disabled="!chosenCollection" @click="saveToCollection">Add</button>
-          <span v-if="collectionMessage" class="hint">{{ collectionMessage }}</span>
         </template>
         <p v-else class="hint">Create a collection on your <RouterLink to="/profile">profile</RouterLink> to save articles.</p>
       </section>

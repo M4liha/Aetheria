@@ -1,17 +1,15 @@
 import { ref, reactive, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
 import { session } from '../session.js';
 import { updateMe, getMyCollections, createCollection } from '../api.js';
 import ErrorMessage from '../components/ErrorMessage.js';
 import Avatar from '../components/Avatar.js';
 import { uploadImage } from '../images.js';
+import { showPopup } from '../popup.js';
 
 // Profile of the person logged in: They can edit my names and username, my collections, log out
 export default {
   components: { ErrorMessage, Avatar },
   setup() {
-    const router = useRouter();
-
     // Edit form, filled from the current profile
     const form = reactive({
       first_name: session.profile?.first_name ?? '',
@@ -19,7 +17,6 @@ export default {
       username: session.profile?.username ?? '',
     });
     const profileError = ref(null);
-    const profileMessage = ref('');
 
     // Collections
     const collections = ref([]);
@@ -49,6 +46,7 @@ export default {
       try {
         const link = await uploadImage('avatars', file);
         await saveAvatar(link);
+        showPopup('Picture updated.');
       } catch (e) {
         avatarError.value = e;
       } finally {
@@ -60,6 +58,7 @@ export default {
       avatarError.value = null;
       try {
         await saveAvatar(null);
+        showPopup('Picture removed.');
       } catch (e) {
         avatarError.value = e;
       }
@@ -67,10 +66,9 @@ export default {
 
     async function saveProfile() {
       profileError.value = null;
-      profileMessage.value = '';
       try {
         session.profile = await updateMe({ ...form });
-        profileMessage.value = 'Profile saved.';
+        showPopup('Profile saved.');
       } catch (e) {
         profileError.value = e;
       }
@@ -90,6 +88,7 @@ export default {
         await createCollection({ ...newCollection });
         newCollection.name = '';
         await loadCollections();
+        showPopup('Collection created.');
       } catch (e) {
         collectionError.value = e;
       }
@@ -98,7 +97,7 @@ export default {
     onMounted(loadCollections);
 
     return {
-      session, form, profileError, profileMessage, saveProfile,
+      session, form, profileError, saveProfile,
       collections, newCollection, collectionError, addCollection,
       avatarError, avatarBusy, changeAvatar, removeAvatar,
     };
@@ -143,7 +142,6 @@ export default {
           <small v-if="profileError?.fields?.username">{{ profileError.fields.username }}</small>
         </label>
         <button type="submit">Save</button>
-        <span v-if="profileMessage" class="hint">{{ profileMessage }}</span>
       </form>
 
       <!-- My collections -->
