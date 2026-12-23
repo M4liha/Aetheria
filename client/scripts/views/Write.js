@@ -84,10 +84,16 @@ export default {
 
         <table v-if="shown.length">
           <thead>
-            <tr><th>Title</th><th>Status</th><th>Visibility</th><th></th></tr>
+            <tr><th></th><th>Title</th><th>Status</th><th>Visibility</th><th></th></tr>
           </thead>
           <tbody>
             <tr v-for="a in shown" :key="a.article_id">
+              <td class="cover-cell">
+                <RouterLink :to="'/write/' + a.article_id" class="mini-cover">
+                  <img v-if="a.cover_url" :src="a.cover_url" :alt="'Cover of ' + a.title">
+                  <span v-else class="default-cover" aria-hidden="true">✦</span>
+                </RouterLink>
+              </td>
               <td><RouterLink :to="'/articles/' + a.article_id">{{ a.title }}</RouterLink></td>
               <td>{{ a.status }}</td>
               <td>{{ a.visibility }}</td>
