@@ -22,6 +22,34 @@
   --radius: 12px;
 }
 
+[data-theme="dark"] {
+  --moon: #040213;
+  --card: #1C1838;
+  --line: #332D5C;
+  --ink: #ECE6F7;
+  --mist: #A49CC0;
+  --link: #C3B5F0;
+  --nebula-pale: #2E2757;
+  --aurora-pale: #3A2443;
+  --danger: #dc6682;
+  --success: #49bea4;
+
+  /* CKEditor uses its own variables: give it the dark palette too */
+  --ck-color-base-background: var(--card);
+  --ck-color-base-foreground: var(--moon);
+  --ck-color-base-border: var(--line);
+  --ck-color-text: var(--ink);
+  --ck-color-toolbar-background: var(--card);
+  --ck-color-toolbar-border: var(--line);
+  --ck-color-button-default-hover-background: var(--nebula-pale);
+  --ck-color-button-on-background: var(--nebula-pale);
+  --ck-color-button-on-color: var(--ink);
+  --ck-color-dropdown-panel-background: var(--card);
+  --ck-color-panel-background: var(--card);
+  --ck-color-input-background: var(--moon);
+  --ck-color-input-text: var(--ink);
+}
+
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 
@@ -62,7 +90,7 @@ main {
   background: linear-gradient(120deg, var(--night), var(--dusk));
 }
 #app > header h1 { margin: 0; font-size: 2rem; }
-#app > header h1 a { color: var(--moon); text-decoration: none; }
+#app > header h1 a { color: #F6F2FB; text-decoration: none; }
 #app > header h1 a::before { content: '✦ '; color: var(--starlight); }
 
 #app > header nav {
@@ -84,6 +112,26 @@ footer {
   font-size: .9rem;
 }
 footer p { margin: .2rem 0; }
+
+/* Theme toggle (sun / moon) */
+#app > header .theme-toggle {
+  background: transparent;
+  border: none;
+  padding: .25rem;
+  line-height: 0;
+}
+
+#app > header .theme-toggle img {
+  width: 26px;
+  height: 26px;
+}
+
+/* Neon hover effect */
+#app > header .theme-toggle:hover {
+  background: transparent;
+  transform: none;
+  filter: drop-shadow(0 0 6px rgba(232, 199, 123, .8));
+}
 
 /* ---------- Buttons ---------- */
 button {
@@ -201,7 +249,7 @@ main > section > form:has(input[type="search"]) {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.25rem 1.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 2rem;
   box-shadow: 0 4px 16px rgba(20, 18, 43, .06);
 }
 .card h2 { margin-bottom: .25rem; }
@@ -219,6 +267,48 @@ main > section > form:has(input[type="search"]) {
   font-size: .85rem;
 }
 
+/* "Showing #tag ×" above the list */
+.active-filter {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-family: var(--font-ui);
+  color: var(--mist);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  background: var(--nebula-pale);
+  color: var(--nebula);
+  padding: .2rem .4rem .2rem .8rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.filter-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  text-decoration: none;
+  color: inherit;
+  line-height: 1;
+}
+.filter-clear:hover {
+  background: var(--nebula);
+  color: #fff;
+}
+
+/* Dark mode: lighter text on tags and on the filter chip */
+[data-theme="dark"] .tags a,
+[data-theme="dark"] .filter-chip {
+  color: var(--lavender);
+}
+
 /* Card with cover | text | parts */
 .article-card {
   display: grid;
@@ -226,6 +316,7 @@ main > section > form:has(input[type="search"]) {
   gap: 1.25rem;
   align-items: center;
   padding: 1rem;
+  filter: drop-shadow(0 0 4px #B9A8E8);
 }
 .card-cover {
   display: block;
@@ -504,6 +595,8 @@ button.secondary:hover:not(:disabled) { background: var(--nebula-pale); }
 @media (max-width: 600px) {
   .profile-header { flex-direction: column; align-items: flex-start; }
 }
+
+
 
 /* ---------- Small screens ---------- */
 @media (max-width: 600px) {

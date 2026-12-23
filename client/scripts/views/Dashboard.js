@@ -41,8 +41,12 @@ export default {
         <button type="submit">Search</button>
       </form>
 
-      <p v-if="route.query.tag">
-        Tag: #{{ route.query.tag }} · <RouterLink to="/">clear</RouterLink>
+      <p v-if="route.query.tag" class="active-filter">
+        Showing
+        <span class="filter-chip">
+          #{{ route.query.tag }}
+          <RouterLink to="/" class="filter-clear" aria-label="Remove the tag filter">×</RouterLink>
+        </span>
       </p>
 
       <ErrorMessage :error="error" />
