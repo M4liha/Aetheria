@@ -21,6 +21,7 @@ create table public.users (
   last_name  text not null,
   first_name text not null,
   username   text unique check (username ~ '^[a-z0-9_]{3,30}$'),
+  avatar_url text,
   user_role  public.role_type not null default 'member',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -44,6 +45,7 @@ create table public.articles (
   status      public.article_status not null default 'draft',
   visibility  public.article_visibility not null default 'public',
   tags        text[] not null default '{}',
+  cover_url   text,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -423,5 +425,28 @@ create policy "collection_articles: owner removes" on public.collection_articles
 revoke all on public.assets from anon;
 grant select on public.assets to anon;
 grant select, insert, update, delete on public.assets to authenticated;
+
+-- 8. STORAGE: profile pictures and article covers
+--    Public buckets: anyone can see the images; users upload only into a folder named with their own id.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  ('avatars', 'avatars', true, 2097152, array['image/png', 'image/jpeg', 'image/webp', 'image/gif']),
+  ('covers',  'covers',  true, 5242880, array['image/png', 'image/jpeg', 'image/webp'])
+on conflict (id) do nothing;
+
+create policy "images: upload into own folder" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id in ('avatars', 'covers')
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+create policy "images: delete own files" on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id in ('avatars', 'covers')
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
 
 commit;
