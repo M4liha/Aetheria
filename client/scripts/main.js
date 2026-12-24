@@ -20,3 +20,17 @@ createApp({
 })
   .use(router)
   .mount('#app');
+
+// Side panels: stop 20px above the footer instead of going under it
+function placePanels() {
+  const footer = document.querySelector('.site-footer');
+  if (!footer) return;
+  // How many pixels of the footer are visible at the bottom of the window
+  const visible = window.innerHeight - footer.getBoundingClientRect().top;
+  document.documentElement.style.setProperty('--panel-shift', Math.max(0, visible) + 'px');
+}
+window.addEventListener('scroll', placePanels, { passive: true });
+window.addEventListener('resize', placePanels);
+// Recalculate whenever the page content changes height (new page, data loaded…)
+new ResizeObserver(placePanels).observe(document.querySelector('main'));
+placePanels();

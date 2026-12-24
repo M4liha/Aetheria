@@ -127,6 +127,40 @@ main {
   min-height: 70vh;
 }
 
+/* ---------- Side panels (decoration) ---------- */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  top: 100px;
+  bottom: 20px;
+  width: calc((100vw - 860px) / 2 - 3rem);
+  max-width: 340px;
+  background-color: var(--night);       /* light mode: dark navy */
+  -webkit-mask: url('../images/side-panel.svg') center / contain no-repeat;
+          mask: url('../images/side-panel.svg') center / contain no-repeat;
+  opacity: 1;                           /* full strength = darker */
+  pointer-events: none;
+  z-index: -1;
+  transform: translateY(calc(-1 * var(--panel-shift, 0px)));
+}
+body::before { left: 1.5rem; }
+body::after  { right: 1.5rem; transform: translateY(calc(-1 * var(--panel-shift, 0px))) scaleX(-1); }
+
+
+/* Dark mode: light lavender panels */
+[data-theme="dark"] body::before,
+[data-theme="dark"] body::after {
+  background-color: var(--lavender);
+  opacity: .8;
+}
+
+/* Only on wide screens */
+@media (max-width: 1250px) {
+  body::before,
+  body::after { display: none; }
+}
+
 /* ---------- Site bar (top) and footer ---------- */
 #app > header {
   display: flex;
